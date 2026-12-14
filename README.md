@@ -1,34 +1,9 @@
-# OMDb Movie List
+# K1 Cinema
 
-A static browser app for searching movie information through the OMDb API and saving a personal list in browser storage.
+Catálogo de filmes e séries com busca OMDb e coleção salva no navegador. Busque títulos, consulte detalhes, marque como assistido ou favorito e exporte sua lista em JSON.
 
-## Features
+## Desenvolvimento
 
-- Search by title and optional release year.
-- View details returned by OMDb.
-- Add or remove titles from a `localStorage` list.
+Instale as dependências com `npm install`. Configure `OMDB_API_KEY` no ambiente e execute o projeto com a Vercel CLI usando `vercel dev`, que também disponibiliza as funções em `api/`. A chave pode ser obtida em https://www.omdbapi.com/apikey.aspx. Execute `npm run build` para verificar tipos e gerar a versão de produção.
 
-## Stack
-
-HTML, CSS, JavaScript, and the OMDb API.
-
-## Run locally
-
-Serve the repository directory with `python -m http.server 8000` and open `http://localhost:8000`. The current `js/key.js` contains a placeholder; add your own OMDb API key locally to use search. Browser-side API keys are visible to users, so do not reuse a sensitive key or commit a real one.
-
-
-
-
-## Snapshot review
-
-Setup and capabilities are based on the included code. External services and operating-system-specific integrations were not exercised during this publication review. Use synthetic data in a separate local environment.
-
-Git-triggered Vercel deployment is disabled in the included web configurations. This update publishes source and documentation only.
-
-## License
-
-Original application code is available under the [MIT license](LICENSE). Third-party libraries, models, fonts and bundled assets retain their own licenses.
-
-## Verification record
-
-See [snapshot checks and remaining limitations](docs/VERIFICATION.md).
+A lista antiga é lida automaticamente quando disponível na mesma origem. Use exportação e importação para transportar listas entre endereços. Dados e imagens de títulos são fornecidos pela OMDb, sujeitos aos seus termos de uso.

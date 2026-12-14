@@ -25,3 +25,6 @@ pages.local.json
 transpofrete_settings.json
 outputs/
 reports/
+
+dist/
+
