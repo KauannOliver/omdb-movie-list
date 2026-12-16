@@ -1,6 +1,6 @@
 # 0003 — Lume
 
-Aprovada em 16/12/2026. A página deixava a coleção escondida atrás de uma busca e dedicava metade da abertura à marca. O objetivo é permitir descobrir e salvar títulos desde a primeira tela.
+Implementada em 16/12/2026. A página deixava a coleção escondida atrás de uma busca e dedicava metade da abertura à marca. O objetivo é permitir descobrir e salvar títulos desde a primeira tela.
 
 - R1. Monograma K1 pequeno preservando as dobras, nome Lume, paleta grafite e lima, tipografia Bricolage Grotesque e DM Sans.
 - R2. Cinco destaques panorâmicos e fileiras editoriais com navegação acessível por teclado e toque. O início deve abrir sem chamadas de catálogo à OMDb.
