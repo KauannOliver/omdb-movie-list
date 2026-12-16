@@ -1,24 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowLeft, ArrowRight, Bookmark, Download, Film, Heart, Search, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, Download, Film, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { Discover, MovieCard, Poster, categories, featureFor } from './Catalog';
+import { formatRating, type Movie } from './movie';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/dm-sans';
 import './style.css';
 
-type Movie = {
-  imdbID: string;
-  Title: string;
-  Year: string;
-  Poster: string;
-  Type?: string;
-  Plot?: string;
-  Actors?: string;
-  Genre?: string;
-  Runtime?: string;
-  imdbRating?: string;
-  totalSeasons?: string;
-  status?: 'watch' | 'watched';
-  favorite?: boolean;
-};
+type View = 'home' | 'list' | 'search' | keyof typeof categories;
+const navigation = { home: 'Início', ...categories };
+function currentView(): View {
+  if (new URLSearchParams(location.search).get('q')) return 'search';
+  const name = location.hash.slice(1);
+  return name === 'films' || name === 'series' || name === 'list' ? name : 'home';
+}
 
 const storageKey = 'k1-movies-v1';
 const mark = '/brand/k1-mark.webp';
@@ -31,8 +27,14 @@ function parseList(value: string): Movie[] {
   for (const movie of items) {
     if (!movie || typeof movie.imdbID !== 'string' || typeof movie.Title !== 'string') continue;
     if (result.has(movie.imdbID)) continue;
+    const fields = { ...movie };
+    for (const key of ['imdbRating', 'Plot', 'Actors', 'Genre', 'Runtime', 'totalSeasons']) {
+      if (typeof fields[key] !== 'string') delete fields[key];
+    }
     result.set(movie.imdbID, {
-      ...movie,
+      ...fields,
+      Year: typeof movie.Year === 'string' ? movie.Year : '—',
+      Poster: typeof movie.Poster === 'string' ? movie.Poster : 'N/A',
       status: movie.status === 'watched' ? 'watched' : 'watch',
       favorite: Boolean(movie.favorite),
     });
@@ -54,36 +56,21 @@ function readSearch() {
   return { query: params.get('q') ?? '', type: params.get('type') ?? '', year: params.get('year') ?? '' };
 }
 
-function Brand() {
-  return <a className="brand" href="/" aria-label="K1 Cinema, início">
-    <img src={mark} alt="" width="46" height="35" />
-    <span>K1 <span>CINEMA</span></span>
-  </a>;
-}
-
-function Poster({ movie }: { movie: Movie }) {
-  return <>
-    <Film className="poster-placeholder" size={34} aria-hidden="true" />
-    {movie.Poster && movie.Poster !== 'N/A' && <img
-      src={movie.Poster}
-      alt=""
-      loading="lazy"
-      onError={event => { event.currentTarget.hidden = true; }}
-    />}
-  </>;
-}
-
 function App() {
   const [form, setForm] = useState(readSearch);
   const [searchKey, setSearchKey] = useState(location.search);
   const [searchRun, setSearchRun] = useState(0);
-  const [view, setView] = useState<'discover' | 'list'>('discover');
+  const [view, setView] = useState<View>(currentView);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchPanel = useRef<HTMLFormElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
   const [filter, setFilter] = useState('all');
   const [collectionQuery, setCollectionQuery] = useState('');
   const [list, setList] = useState(readList);
+  const lastSaved = useRef(list);
   const [results, setResults] = useState<Movie[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => currentView() === 'search');
   const [searchError, setSearchError] = useState('');
   const [listMessage, setListMessage] = useState('');
   const [selected, setSelected] = useState<Movie | null>(null);
@@ -98,7 +85,11 @@ function App() {
   const pageCount = Math.min(100, Math.ceil(total / 10));
 
   useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(list)); }
+    if (lastSaved.current === list) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(list));
+      lastSaved.current = list;
+    }
     catch { setListMessage('Não foi possível salvar a lista neste navegador.'); }
   }, [list]);
 
@@ -106,7 +97,8 @@ function App() {
     function restoreSearch() {
       setForm(readSearch());
       setSearchKey(location.search);
-      setView('discover');
+      setView(currentView());
+      setSearchOpen(false);
     }
     window.addEventListener('popstate', restoreSearch);
     return () => window.removeEventListener('popstate', restoreSearch);
@@ -134,9 +126,9 @@ function App() {
         if (controller.signal.aborted) return;
         setResults(data.items);
         setTotal(data.total);
-      } catch (error) {
+      } catch {
         if (!controller.signal.aborted) {
-          setSearchError(error instanceof Error ? error.message : 'Não foi possível buscar agora.');
+          setSearchError('Não foi possível buscar agora. Tente novamente.');
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -169,8 +161,46 @@ function App() {
     if (next !== location.search) history.pushState({}, '', next);
     setSearchKey(next);
     setSearchRun(run => run + 1);
-    setView('discover');
+    setView('search');
+    setSearchOpen(false);
+    window.scrollTo(0, 0);
   }
+
+  function navigate(section: Exclude<View, 'search'>) {
+    const next = section === 'home' ? '/' : '/#' + section;
+    if (location.pathname + location.search + location.hash !== next) history.pushState({}, '', next);
+    setView(section);
+    setSearchOpen(false);
+    setSearchKey('');
+    setForm(readSearch());
+    window.scrollTo(0, 0);
+  }
+
+  useEffect(() => {
+    if (searchOpen) titleInput.current?.focus();
+    function shortcut(event: KeyboardEvent) {
+      if (dialog.current?.open) return;
+      if (event.key === 'Escape' && searchOpen) {
+        setSearchOpen(false);
+        searchButton.current?.focus();
+      }
+      if (event.key === '/' && !event.altKey && !event.metaKey && !event.ctrlKey &&
+        !(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)) {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    }
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Node && !searchPanel.current?.contains(event.target) &&
+        !searchButton.current?.contains(event.target)) setSearchOpen(false);
+    }
+    window.addEventListener('keydown', shortcut);
+    document.addEventListener('pointerdown', dismiss);
+    return () => {
+      window.removeEventListener('keydown', shortcut);
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, [searchOpen]);
 
   function changePage(next: number) {
     const params = new URLSearchParams(searchKey);
@@ -243,126 +273,122 @@ function App() {
   const shown = collecting
     ? list.filter(movie =>
       (filter === 'all' || (filter === 'favorite' ? movie.favorite : filter === movie.status)) &&
-      movie.Title.toLocaleLowerCase().includes(collectionQuery.trim().toLocaleLowerCase()))
+      [movie.Title, featureFor(movie.imdbID)?.title].some(title => title?.toLocaleLowerCase().includes(collectionQuery.trim().toLocaleLowerCase())))
     : results;
   const selectedSaved = list.some(movie => movie.imdbID === selected?.imdbID);
+  const actions = { list, openDetails, toggle };
+  const searching = view === 'search';
+  const counts: Record<string, number> = {
+    all: list.length,
+    watch: list.filter(movie => movie.status === 'watch').length,
+    watched: list.filter(movie => movie.status === 'watched').length,
+    favorite: list.filter(movie => movie.favorite).length,
+  };
 
   return <>
-    <a className="skip-link" href="#main">Ir para o conteúdo</a>
-    <header className="site-header">
+    <a className="skip-link" href="#main" onClick={event => {
+      event.preventDefault();
+      document.getElementById('main')?.focus();
+    }}>Ir para o conteúdo</a>
+    <header className={view === 'home' ? 'site-header overlay' : 'site-header'}>
       <div className="shell header-inner">
-        <Brand />
+        <a className="brand" href="/" aria-label="Lume, início">
+          <img src={mark} alt="" width="43" height="33" />Lume
+        </a>
         <nav aria-label="Navegação principal">
-          <button type="button" aria-current={!collecting ? 'page' : undefined} onClick={() => setView('discover')}>Explorar</button>
-          <button type="button" aria-current={collecting ? 'page' : undefined} onClick={() => setView('list')}>
-            <Bookmark size={16} aria-hidden="true" /> Minha lista <span className="count">{list.length}</span>
-          </button>
+          {Object.entries(navigation).map(([key, label]) => <button key={key}
+            aria-current={view === key ? 'page' : undefined} onClick={() => navigate(key as keyof typeof navigation)}>
+            {label}
+          </button>)}
         </nav>
+        <button ref={searchButton} className="search-trigger" aria-expanded={searchOpen} aria-label="Buscar filmes e séries"
+          onClick={() => setSearchOpen(!searchOpen)}>
+          <Search size={19} /><span>Buscar filmes e séries</span><kbd>/</kbd>
+        </button>
+        <button className="library" aria-current={collecting ? 'page' : undefined} onClick={() => navigate('list')}>
+          <Bookmark size={19} /> Minha lista {list.length > 0 && <span className="count">{list.length}</span>}
+        </button>
+        {searchOpen && <form ref={searchPanel} role="search" className="search-panel"
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== searchButton.current) setSearchOpen(false);
+          }}
+          onSubmit={event => { event.preventDefault(); submitSearch(); }}>
+          <label className="field"><Search size={20} />
+            <input ref={titleInput} aria-label="Buscar título" placeholder="Nome do filme ou série" value={form.query}
+              required maxLength={120} onChange={event => setForm({ ...form, query: event.target.value })} />
+          </label>
+          <div className="filters">
+            <select aria-label="Tipo" value={form.type} onChange={event => setForm({ ...form, type: event.target.value })}>
+              <option value="">Todos</option><option value="movie">Filmes</option><option value="series">Séries</option>
+            </select>
+            <input aria-label="Ano de lançamento" placeholder="Ano" value={form.year} inputMode="numeric" maxLength={4}
+              pattern="[0-9]{4}" onChange={event => setForm({ ...form, year: event.target.value.replace(/\D/g, '') })} />
+            <button className="primary">Buscar</button>
+          </div>
+        </form>}
       </div>
     </header>
 
-    <main id="main" className="shell">
-      {!collecting && <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title">Seu próximo <em>filme favorito.</em></h1>
-          <p>Descubra filmes e séries e guarde na sua lista o que você quer assistir.</p>
-          <form onSubmit={event => { event.preventDefault(); submitSearch(); }}>
-            <div className="search">
-              <Search size={20} aria-hidden="true" />
-              <input ref={titleInput} aria-label="Buscar título" placeholder="Nome do filme ou série" value={form.query}
-                required maxLength={120} onChange={event => setForm({ ...form, query: event.target.value })} />
-              <button className="primary" type="submit">Buscar <ArrowRight size={17} aria-hidden="true" /></button>
-            </div>
-            <div className="filters">
-              <label>Tipo <select value={form.type} onChange={event => setForm({ ...form, type: event.target.value })}>
-                <option value="">Todos</option><option value="movie">Filmes</option><option value="series">Séries</option>
-              </select></label>
-              <label>Ano <input aria-label="Ano de lançamento" placeholder="Ex. 2024" value={form.year} inputMode="numeric"
-                maxLength={4} pattern="[0-9]{4}" onChange={event => setForm({ ...form, year: event.target.value.replace(/\D/g, '') })} /></label>
-            </div>
-          </form>
-          <div className="suggestions"><span>Experimente</span>{['Batman', 'Star Wars', 'The Office'].map(title =>
-            <button type="button" key={title} onClick={() => submitSearch(title)}>{title}</button>)}</div>
-        </div>
-        <div className="hero-art" aria-hidden="true"><img src={mark} alt="" width="560" height="423" /></div>
-      </section>}
-
-      <section className={collecting ? 'content collection' : 'content'} aria-busy={!collecting && loading}>
-        <div className="section-head">
-          <div>
-            {collecting ? <h1>Minha lista</h1> : <h2>{searchKey ? 'Resultados da busca' : 'Explore o catálogo'}</h2>}
-            {collecting && <p>{list.length} {list.length === 1 ? 'título salvo' : 'títulos salvos'}</p>}
-            {!collecting && searchKey && !loading && !searchError && <p>{total} {total === 1 ? 'título encontrado' : 'títulos encontrados'}</p>}
-          </div>
-          {collecting && <div className="actions">
+    <main id="main" tabIndex={-1}>
+      {!collecting && !searching ? <Discover key={view} category={view} {...actions} /> :
+      <section className="shell page" aria-busy={searching && loading}>
+        <div className="section-head page-title">
+          <h1>{collecting ? 'Minha lista' : <>Resultados para “{new URLSearchParams(searchKey).get('q')}”</>}</h1>
+          {collecting ? <div className="actions">
             <input ref={importInput} hidden type="file" accept=".json,application/json" onChange={importList} />
-            <button className="secondary" type="button" onClick={() => importInput.current?.click()}><Upload size={16} aria-hidden="true" /> Importar</button>
-            <button className="secondary" type="button" onClick={exportList}><Download size={16} aria-hidden="true" /> Exportar</button>
-          </div>}
+            <button className="secondary" onClick={() => importInput.current?.click()}><Upload size={16} /> Importar</button>
+            <button className="secondary" onClick={exportList}><Download size={16} /> Exportar</button>
+          </div> : <button className="secondary" onClick={() => { searchButton.current?.focus(); setSearchOpen(true); }}>
+            <SlidersHorizontal size={17} /> Ajustar busca
+          </button>}
         </div>
         {collecting && <div className="collection-tools">
           <div className="tabs" role="group" aria-label="Filtrar minha lista">{filters.map(([value, label]) =>
-            <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>
-          <label className="collection-search"><Search size={18} aria-hidden="true" />
+            <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+              {label} <span>{counts[value]}</span>
+            </button>)}</div>
+          <label className="field"><Search size={18} />
             <input aria-label="Buscar na lista" placeholder="Buscar na lista" value={collectionQuery} onChange={event => setCollectionQuery(event.target.value)} />
           </label>
         </div>}
-
-        {collecting && <p className="notice" role="status">{listMessage}</p>}
-        {!collecting && loading && <p className="notice" role="status">Buscando títulos…</p>}
-        {!collecting && searchError && <p className="notice" role="alert">{searchError}</p>}
-        {shown.length === 0 && (collecting || (!loading && !searchError)) && <div className="empty">
-          <Film size={31} aria-hidden="true" />
-          <h3>{collecting ? (list.length ? 'Nenhum título neste filtro' : 'Sua lista está vazia') : (searchKey ? 'Nenhum título encontrado' : 'Encontre seu próximo filme ou série')}</h3>
-          <p>{collecting ? (list.length ? 'Ajuste os filtros ou o texto da busca.' : 'Salve títulos em Explorar para encontrá-los aqui.') : (searchKey ? 'Tente outro título ou ajuste os filtros.' : 'Busque pelo nome ou escolha uma sugestão.')}</p>
+        {listMessage && <p className="notice" role="status">{listMessage}</p>}
+        {searching && loading && <div className="grid skeleton" role="status" aria-label="Buscando títulos">
+          {Array.from({ length: 10 }, (_, index) => <span key={index} />)}
         </div>}
-
-        {shown.length > 0 && <div className="grid">{shown.map(movie => {
-          const saved = list.find(item => item.imdbID === movie.imdbID);
-          return <article className="card" key={movie.imdbID}>
-            <button className="poster" type="button" onClick={event => void openDetails(movie, event.currentTarget)} aria-label={`Ver detalhes de ${movie.Title}`}>
-              <Poster movie={movie} /><span className="poster-overlay">Detalhes <ArrowRight size={15} aria-hidden="true" /></span>
-            </button>
-            <div className="card-info">
-              <div><h3>{movie.Title}</h3><p>{movie.Year} · {movie.Type === 'series' ? 'Série' : 'Filme'}</p></div>
-              <button className="icon-button" type="button" onClick={() => toggle(movie)}
-                aria-label={saved ? `Remover ${movie.Title} da lista` : `Salvar ${movie.Title} na lista`}>
-                <Bookmark size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
-              </button>
-            </div>
-            {saved && collecting && <div className="card-tools">
-              <button type="button" aria-pressed={saved.status === 'watched'} onClick={() => updateMovie(movie.imdbID, { status: saved.status === 'watched' ? 'watch' : 'watched' })}>
-                {saved.status === 'watched' ? 'Assistido' : 'A assistir'}
-              </button>
-              <button className="icon-button" type="button" aria-label={`Favoritar ${movie.Title}`} aria-pressed={saved.favorite} onClick={() => updateMovie(movie.imdbID, { favorite: !saved.favorite })}>
-                <Heart size={18} fill={saved.favorite ? 'currentColor' : 'none'} aria-hidden="true" />
-              </button>
-            </div>}
-          </article>;
-        })}</div>}
+        {searching && searchError && <p className="notice" role="alert">{searchError}</p>}
+        {searching && !loading && !searchError && <p className="notice" role="status">{total} {total === 1 ? 'título encontrado' : 'títulos encontrados'}</p>}
+        {shown.length === 0 && (collecting || (!loading && !searchError)) && <div className="empty">
+          <Film size={32} />
+          <h2>{collecting && !list.length ? 'Sua lista está vazia' : 'Nenhum título encontrado'}</h2>
+          {collecting && !list.length
+            ? <button className="primary" onClick={() => navigate('home')}>Explorar destaques</button>
+            : <p>Ajuste os filtros ou tente outro título.</p>}
+        </div>}
+        {shown.length > 0 && <div className="grid">{shown.map(movie =>
+          <MovieCard key={movie.imdbID} movie={movie} {...actions} update={collecting ? updateMovie : undefined} />)}
+        </div>}
 
         {!collecting && pageCount > 1 && <nav className="pagination" aria-label="Páginas de resultados">
           <button className="secondary" disabled={page <= 1} onClick={() => changePage(page - 1)}><ArrowLeft size={16} aria-hidden="true" /> Anterior</button>
           <span>{page} de {pageCount}</span>
           <button className="secondary" disabled={page >= pageCount} onClick={() => changePage(page + 1)}>Próxima <ArrowRight size={16} aria-hidden="true" /></button>
         </nav>}
-      </section>
+      </section>}
     </main>
 
-    <footer className="site-footer"><div className="shell footer-inner"><Brand /><span>Dados de filmes e séries fornecidos pela <a href="https://www.omdbapi.com/">OMDb</a>.</span></div></footer>
-
-    <dialog className="dialog" ref={dialog} aria-labelledby="modal-title" onClose={closeDetails}>
+    <footer className="shell">Dados e pôsteres fornecidos pela <a href="https://www.omdbapi.com/">OMDb</a>.</footer>
+    <dialog onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }} className="dialog" ref={dialog} aria-labelledby="modal-title" onClose={closeDetails}>
       {selected && <div className="dialog-layout">
-        <div className="modal-poster"><Poster movie={selected} /></div>
+        <div className="modal-poster"><Poster key={selected.imdbID} movie={selected} /></div>
         <div className="dialog-info">
-          <button className="icon-button close" type="button" aria-label="Fechar detalhes" autoFocus onClick={() => dialog.current?.close()}><X size={22} aria-hidden="true" /></button>
+          <button className="icon close" type="button" aria-label="Fechar detalhes" autoFocus onClick={() => dialog.current?.close()}><X size={22} aria-hidden="true" /></button>
           <p className="metadata">{selected.Type === 'series' ? 'Série' : 'Filme'} · {selected.Year}</p>
-          <h2 id="modal-title">{selected.Title}</h2>
+          <h2 id="modal-title">{featureFor(selected.imdbID)?.title ?? selected.Title}</h2>
           <button className="primary" type="button" onClick={() => toggle(selected)}><Bookmark size={17} aria-hidden="true" />{selectedSaved ? 'Remover da lista' : 'Adicionar à minha lista'}</button>
           {detailLoading && <p role="status">Carregando detalhes…</p>}
           {detailError && <p role="alert">{detailError}</p>}
           {!detailLoading && !detailError && <>
-            <p className="metadata">{selected.imdbRating && selected.imdbRating !== 'N/A' ? `★ ${selected.imdbRating} IMDb` : 'Nota indisponível'}{selected.Runtime && selected.Runtime !== 'N/A' && ` · ${selected.Runtime}`}</p>
+            <p className="metadata">{formatRating(selected) ? `★ ${formatRating(selected)} IMDb` : 'Nota indisponível'}{selected.Runtime && selected.Runtime !== 'N/A' && ` · ${selected.Runtime}`}</p>
             <p>{selected.Plot && selected.Plot !== 'N/A' ? selected.Plot : 'Sinopse indisponível.'}</p>
             <dl>
               {selected.Genre && selected.Genre !== 'N/A' && <div><dt>Gênero</dt><dd>{selected.Genre}</dd></div>}

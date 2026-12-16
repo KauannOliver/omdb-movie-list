@@ -1,6 +1,12 @@
-# K1 Cinema
+# Lume
 
 Catálogo de filmes e séries com busca OMDb e coleção salva no navegador. Busque títulos, consulte detalhes, marque como assistido ou favorito e exporte sua lista em JSON.
+
+[Abrir a Lume](https://k1-omdb-movie.vercel.app/). Use a lupa ou a tecla `/` para pesquisar. Em Início, deslize sobre o destaque ou use as setas para trocar de filme.
+
+## Seleção editorial
+
+As fileiras em `src/catalog.json` usam dados e pôsteres da [OMDb](https://www.omdbapi.com/) consultados em 16/12/2026. Os destaques usam imagens panorâmicas do MetaHub (`https://images.metahub.space/background/medium/{imdbID}/img`). A busca e os detalhes consultam a API em tempo de uso. A seleção local inclui 43 títulos.
 
 ## Desenvolvimento
 

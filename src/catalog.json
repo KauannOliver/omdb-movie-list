@@ -1,0 +1,371 @@
+[
+  {
+    "name": "Escolhas da Lume",
+    "movies": [
+      {
+        "imdbID": "tt15239678",
+        "Title": "Dune: Part Two",
+        "Year": "2024",
+        "Type": "movie",
+        "imdbRating": "8.4",
+        "Poster": "/art/tt15239678.webp"
+      },
+      {
+        "imdbID": "tt15398776",
+        "Title": "Oppenheimer",
+        "Year": "2023",
+        "Type": "movie",
+        "imdbRating": "8.2",
+        "Poster": "/art/tt15398776.webp"
+      },
+      {
+        "imdbID": "tt9362722",
+        "Title": "Spider-Man: Across the Spider-Verse",
+        "Year": "2023",
+        "Type": "movie",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt9362722.webp"
+      },
+      {
+        "imdbID": "tt6751668",
+        "Title": "Parasite",
+        "Year": "2019",
+        "Type": "movie",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt6751668.webp"
+      },
+      {
+        "imdbID": "tt1856101",
+        "Title": "Blade Runner 2049",
+        "Year": "2017",
+        "Type": "movie",
+        "imdbRating": "8.0",
+        "Poster": "/art/tt1856101.webp"
+      },
+      {
+        "imdbID": "tt2582802",
+        "Title": "Whiplash",
+        "Year": "2014",
+        "Type": "movie",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt2582802.webp"
+      },
+      {
+        "imdbID": "tt1392190",
+        "Title": "Mad Max: Fury Road",
+        "Year": "2015",
+        "Type": "movie",
+        "imdbRating": "8.1",
+        "Poster": "/art/tt1392190.webp"
+      },
+      {
+        "imdbID": "tt0245429",
+        "Title": "Spirited Away",
+        "Year": "2003",
+        "Type": "movie",
+        "imdbRating": "8.6",
+        "Poster": "/art/tt0245429.webp"
+      },
+      {
+        "imdbID": "tt1630029",
+        "Title": "Avatar: The Way of Water",
+        "Year": "2022",
+        "Type": "movie",
+        "imdbRating": "7.5",
+        "Poster": "/art/tt1630029.webp"
+      }
+    ]
+  },
+  {
+    "name": "Séries para maratonar",
+    "movies": [
+      {
+        "imdbID": "tt11280740",
+        "Title": "Severance",
+        "Year": "2022–",
+        "Type": "series",
+        "imdbRating": "8.6",
+        "Poster": "/art/tt11280740.webp"
+      },
+      {
+        "imdbID": "tt0903747",
+        "Title": "Breaking Bad",
+        "Year": "2008–2013",
+        "Type": "series",
+        "imdbRating": "9.5",
+        "Poster": "/art/tt0903747.webp"
+      },
+      {
+        "imdbID": "tt4574334",
+        "Title": "Stranger Things",
+        "Year": "2016–2025",
+        "Type": "series",
+        "imdbRating": "8.6",
+        "Poster": "/art/tt4574334.webp"
+      },
+      {
+        "imdbID": "tt7366338",
+        "Title": "Chernobyl",
+        "Year": "2019",
+        "Type": "series",
+        "imdbRating": "9.3",
+        "Poster": "/art/tt7366338.webp"
+      },
+      {
+        "imdbID": "tt0944947",
+        "Title": "Game of Thrones",
+        "Year": "2011–2019",
+        "Type": "series",
+        "imdbRating": "9.2",
+        "Poster": "/art/tt0944947.webp"
+      },
+      {
+        "imdbID": "tt2861424",
+        "Title": "Rick and Morty",
+        "Year": "2013–",
+        "Type": "series",
+        "imdbRating": "9.0",
+        "Poster": "/art/tt2861424.webp"
+      },
+      {
+        "imdbID": "tt1190634",
+        "Title": "The Boys",
+        "Year": "2019–2026",
+        "Type": "series",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt1190634.webp"
+      },
+      {
+        "imdbID": "tt2356777",
+        "Title": "True Detective",
+        "Year": "2014–",
+        "Type": "series",
+        "imdbRating": "8.8",
+        "Poster": "/art/tt2356777.webp"
+      },
+      {
+        "imdbID": "tt6763664",
+        "Title": "The Haunting of Hill House",
+        "Year": "2018",
+        "Type": "series",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt6763664.webp"
+      }
+    ]
+  },
+  {
+    "name": "Ficção científica",
+    "movies": [
+      {
+        "imdbID": "tt0816692",
+        "Title": "Interstellar",
+        "Year": "2014",
+        "Type": "movie",
+        "imdbRating": "8.7",
+        "Poster": "/art/tt0816692.webp"
+      },
+      {
+        "imdbID": "tt2543164",
+        "Title": "Arrival",
+        "Year": "2016",
+        "Type": "movie",
+        "imdbRating": "7.9",
+        "Poster": "/art/tt2543164.webp"
+      },
+      {
+        "imdbID": "tt0133093",
+        "Title": "The Matrix",
+        "Year": "1999",
+        "Type": "movie",
+        "imdbRating": "8.7",
+        "Poster": "/art/tt0133093.webp"
+      },
+      {
+        "imdbID": "tt1375666",
+        "Title": "Inception",
+        "Year": "2010",
+        "Type": "movie",
+        "imdbRating": "8.8",
+        "Poster": "/art/tt1375666.webp"
+      },
+      {
+        "imdbID": "tt1160419",
+        "Title": "Dune",
+        "Year": "2021",
+        "Type": "movie",
+        "imdbRating": "8.0",
+        "Poster": "/art/tt1160419.webp"
+      },
+      {
+        "imdbID": "tt3659388",
+        "Title": "The Martian",
+        "Year": "2015",
+        "Type": "movie",
+        "imdbRating": "8.0",
+        "Poster": "/art/tt3659388.webp"
+      },
+      {
+        "imdbID": "tt0470752",
+        "Title": "Ex Machina",
+        "Year": "2015",
+        "Type": "movie",
+        "imdbRating": "7.7",
+        "Poster": "/art/tt0470752.webp"
+      },
+      {
+        "imdbID": "tt0234215",
+        "Title": "The Matrix Reloaded",
+        "Year": "2003",
+        "Type": "movie",
+        "imdbRating": "7.2",
+        "Poster": "/art/tt0234215.webp"
+      }
+    ]
+  },
+  {
+    "name": "Suspense e mistério",
+    "movies": [
+      {
+        "imdbID": "tt0468569",
+        "Title": "The Dark Knight",
+        "Year": "2008",
+        "Type": "movie",
+        "imdbRating": "9.1",
+        "Poster": "/art/tt0468569.webp"
+      },
+      {
+        "imdbID": "tt0114369",
+        "Title": "Seven",
+        "Year": "1995",
+        "Type": "movie",
+        "imdbRating": "8.6",
+        "Poster": "/art/tt0114369.webp"
+      },
+      {
+        "imdbID": "tt1130884",
+        "Title": "Shutter Island",
+        "Year": "2010",
+        "Type": "movie",
+        "imdbRating": "8.2",
+        "Poster": "/art/tt1130884.webp"
+      },
+      {
+        "imdbID": "tt2267998",
+        "Title": "Gone Girl",
+        "Year": "2014",
+        "Type": "movie",
+        "imdbRating": "8.1",
+        "Poster": "/art/tt2267998.webp"
+      },
+      {
+        "imdbID": "tt0482571",
+        "Title": "The Prestige",
+        "Year": "2006",
+        "Type": "movie",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt0482571.webp"
+      },
+      {
+        "imdbID": "tt0102926",
+        "Title": "The Silence of the Lambs",
+        "Year": "1991",
+        "Type": "movie",
+        "imdbRating": "8.6",
+        "Poster": "/art/tt0102926.webp"
+      },
+      {
+        "imdbID": "tt1396484",
+        "Title": "It",
+        "Year": "2017",
+        "Type": "movie",
+        "imdbRating": "7.3",
+        "Poster": "/art/tt1396484.webp"
+      },
+      {
+        "imdbID": "tt0137523",
+        "Title": "Fight Club",
+        "Year": "1999",
+        "Type": "movie",
+        "imdbRating": "8.8",
+        "Poster": "/art/tt0137523.webp"
+      }
+    ]
+  },
+  {
+    "name": "Clássicos do cinema",
+    "movies": [
+      {
+        "imdbID": "tt0068646",
+        "Title": "The Godfather",
+        "Year": "1972",
+        "Type": "movie",
+        "imdbRating": "9.2",
+        "Poster": "/art/tt0068646.webp"
+      },
+      {
+        "imdbID": "tt0110912",
+        "Title": "Pulp Fiction",
+        "Year": "1994",
+        "Type": "movie",
+        "imdbRating": "8.8",
+        "Poster": "/art/tt0110912.webp"
+      },
+      {
+        "imdbID": "tt0109830",
+        "Title": "Forrest Gump",
+        "Year": "1994",
+        "Type": "movie",
+        "imdbRating": "8.8",
+        "Poster": "/art/tt0109830.webp"
+      },
+      {
+        "imdbID": "tt0120737",
+        "Title": "The Lord of the Rings: The Fellowship of the Ring",
+        "Year": "2001",
+        "Type": "movie",
+        "imdbRating": "8.9",
+        "Poster": "/art/tt0120737.webp"
+      },
+      {
+        "imdbID": "tt0088763",
+        "Title": "Back to the Future",
+        "Year": "1985",
+        "Type": "movie",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt0088763.webp"
+      },
+      {
+        "imdbID": "tt0111161",
+        "Title": "The Shawshank Redemption",
+        "Year": "1994",
+        "Type": "movie",
+        "imdbRating": "9.3",
+        "Poster": "/art/tt0111161.webp"
+      },
+      {
+        "imdbID": "tt0268978",
+        "Title": "A Beautiful Mind",
+        "Year": "2002",
+        "Type": "movie",
+        "imdbRating": "8.2",
+        "Poster": "/art/tt0268978.webp"
+      },
+      {
+        "imdbID": "tt0110413",
+        "Title": "Léon: The Professional",
+        "Year": "1994",
+        "Type": "movie",
+        "imdbRating": "8.5",
+        "Poster": "/art/tt0110413.webp"
+      },
+      {
+        "imdbID": "tt0120815",
+        "Title": "Saving Private Ryan",
+        "Year": "1998",
+        "Type": "movie",
+        "imdbRating": "8.6",
+        "Poster": "/art/tt0120815.webp"
+      }
+    ]
+  }
+]
